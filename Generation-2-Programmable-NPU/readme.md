@@ -20,6 +20,8 @@ The architecture consists of three main processing units:
 
 The Instruction Fetch Unit retrieves instructions from instruction memory. The Instruction Decode Unit identifies the required operation and extracts its operands. The Execution Unit coordinates arithmetic operations, memory accesses, and data transfers.
 
+<img width="493" height="963" alt="Gen2-Programmable" src="https://github.com/user-attachments/assets/a740de0b-592b-4fc3-b68b-aa742befa702" />
+
 Unlike Generation 1, the computation sequence is defined by the instruction program rather than a fixed hardware execution flow.
 
 ## 3. Instruction Set Architecture
@@ -36,6 +38,8 @@ Each instruction consists of four fields:
 |     Destination      |     [17:15]    |     3 bits   |
 |     Source      |     [14:12]    |     3 bits    |
 |     Extra Source         |     [11:0]    |     12 bits   |
+
+<img width="1184" height="303" alt="isa" src="https://github.com/user-attachments/assets/0270e8ed-be39-45c6-94ef-801dbcefebaa" />
 
 The interpretation of the destination, source, and extra-source fields depends on the selected instruction.
 
@@ -147,6 +151,8 @@ During multi-cycle operations, the instruction pipeline is stalled until the cor
 
 This mechanism ensures in-order execution and prevents conflicts between arithmetic operations and memory transfers.
 
+<img width="464" height="419" alt="CTRL_FSM" src="https://github.com/user-attachments/assets/cd4d3611-c973-444c-9113-6b0b456fdb9a" />
+
 ### 4.5 Compute Unit
 
 The Compute Unit manages operand retrieval, local buffering, arithmetic execution, and result write-back.
@@ -167,6 +173,8 @@ The Compute Unit is controlled by a dedicated FSM.
 |     CU_WRITE_BACK   |    Write results to tensor memory   |
 |     CU_DONE  |    Signal operation completion   |
 
+<img width="461" height="377" alt="CU_FSM" src="https://github.com/user-attachments/assets/13bb8bbc-c270-43f5-b94b-37517d114bc8" />
+
 ### 4.6 Arithmetic Datapath
 
 The Arithmetic Datapath consists of three independently selectable functional units:
@@ -185,7 +193,7 @@ The Matrix Multiplication Unit performs multiplication between two 2x2 operand m
 For signed INT8 values, the mathematic operation is:
 
 $$
-C_{i,j} = \sum_{k=0}^{1} A{i,k}B_{k,j}
+C_{i,j} = \sum_{k=0}^{1} A_{i,k}B_{k,j}
 $$
 
 The unit stores the incoming operand matrices in local registers and extracts the columns of the second matrix.
@@ -210,6 +218,8 @@ The unit is controlled by a dedicated FSM that coordinates operand selection, sy
 |     MMU_DONE     |    Signal complete result availability    |
 
 The current implementation processes one weight column at a time, waiting for its result before issuing the next column.
+
+<img width="375" height="250" alt="MMU_FSM" src="https://github.com/user-attachments/assets/8d065820-e936-4753-a3e3-911c30ebe213" />
 
 ### 4.8 Systolic Array
 
@@ -314,7 +324,7 @@ The memory is organized into four 7x7 matrix regions.
 For a matrix with base word address `b`, its element at zero-based row `r` and column `c` is addressed by:
 
 $$
-\operatorname{addr}(r,c) = b + 7r + c
+\mathrm{addr}(r,c) = b + 7r + c
 $$
 
 Each matrix is stored in row-major order. The remaining 60 memory words are outside the four defined matrix regions.
@@ -356,7 +366,9 @@ The General Memory address of a matrix element is calculated using the matrix ba
 
 For the current 7x7 matrix organization:
 
-Address = Base Address + (Row x 7) + Column
+$$
+\text{Address} = \text{Base Address} + (\text{Row} \times 7) + \text{Column}
+$$
 
 For example, transferring a tile starting at row 1 and column 2 of Matrix 1 produces the following memory accesses:
 
@@ -385,6 +397,8 @@ The current implementation transfers one element at a time, waiting for the corr
 The transfer completes after all four elements of the tile have been copied.
 
 The unit operates entirely within the NPU memory architecture and does not provide an external DDR or AXI DMA interface.
+
+<img width="331" height="400" alt="TTU_FSM" src="https://github.com/user-attachments/assets/bfc688fc-d896-4727-8baa-9b7999d0c5c0" />
 
 ## 7. Pipeline Organization
 
@@ -430,6 +444,7 @@ B = \begin{bmatrix}
 5 & 2 \\
 -2 & 1
 \quad
+\end{bmatrix}
 D = \begin{bmatrix}
 -15 & 1 \\
 2 & -12
@@ -453,7 +468,7 @@ AB + D = \begin{bmatrix}
 $$
 
 $$
-\operatorname{ReLU}(AB + D) = \begin{bmatrix}
+\mathrm{ReLU}(AB + D) = \begin{bmatrix}
 0 & 4 \\
 9 & 0
 \end{bmatrix}
@@ -584,6 +599,8 @@ Power consumption was estimated using the implemented netlist in AMD Vivado. The
 The architecture successfully completed synthesis, placement, and routing while satisfying all specified timing constraints.
 
 Compared to Generation 1, the introduction of programmable execution, instruction processing, banked tensor memory, and dedicated data movement mechanisms increases hardware resource requirements while maintaining positive timing margins.
+
+<img width="952" height="747" alt="stats" src="https://github.com/user-attachments/assets/95dccd29-a68c-4087-ac8d-1e2f67e43d87" />
 
 ## 12 Architectural Limitations
 
