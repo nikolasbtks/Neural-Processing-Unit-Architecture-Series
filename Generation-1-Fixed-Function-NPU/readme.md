@@ -20,6 +20,8 @@ The architecture consists of three main subsystems:
 
 The Data Gatherer collects input activations, weights, and biases. The Data Controller coordinates their delivery to the Compute Unit, which performs matrix multiplication, bias addition, ReLU activation, and requantization.
 
+<img width="510" height="842" alt="Gen1-Fixed-Function" src="https://github.com/user-attachments/assets/039d0591-9c5f-402d-9956-a79c0c59918f" />
+
 ## 3. Microarchitecture
 
 ### 3.1 Data Gatherer
